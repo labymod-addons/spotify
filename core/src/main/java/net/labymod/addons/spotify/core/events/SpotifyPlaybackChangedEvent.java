@@ -16,14 +16,21 @@
 
 package net.labymod.addons.spotify.core.events;
 
+import de.labystudio.spotifyapi.model.Track;
 import net.labymod.api.event.Event;
 
 public class SpotifyPlaybackChangedEvent implements Event {
 
+  private final Track track;
   private final boolean isPlaying;
 
-  public SpotifyPlaybackChangedEvent(boolean isPlaying) {
+  public SpotifyPlaybackChangedEvent(Track track, boolean isPlaying) {
+    this.track = track;
     this.isPlaying = isPlaying;
+  }
+
+  public Track getTrack() {
+    return this.track;
   }
 
   public boolean isPlaying() {
