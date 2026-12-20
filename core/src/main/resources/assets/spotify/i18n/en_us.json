@@ -3,6 +3,10 @@
     "bulletPoint": {
       "open": {
         "name": "Open Current Song in Spotify"
+      },
+      "play": {
+        "name": "Listen along",
+        "stop": "Stop listening along"
       }
     },
     "hudWidget": {

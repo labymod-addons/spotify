@@ -31,7 +31,11 @@ import net.labymod.api.Laby;
 import net.labymod.api.client.component.Component;
 import net.labymod.api.client.gui.icon.Icon;
 import net.labymod.api.labyconnect.LabyConnectSession;
+import net.labymod.api.labyconnect.TokenStorage.Purpose;
+import net.labymod.api.labyconnect.TokenStorage.Token;
+import net.labymod.api.models.OperatingSystem;
 import net.labymod.api.util.concurrent.task.Task;
+import net.labymod.api.util.io.web.request.Request;
 
 public class BroadcastController {
 
@@ -42,6 +46,7 @@ public class BroadcastController {
   private String lastQueuedBroadcast;
   private String queuedBroadcast;
   private Task queuedBroadcastTask;
+  private UUID trackedUser;
 
 
   public BroadcastController(OpenSpotifyAPI openSpotifyAPI, SpotifyAddon spotifyAddon) {
@@ -72,7 +77,42 @@ public class BroadcastController {
       return;
     }
 
+    if (this.trackedUser != null && this.trackedUser.equals(sender)) {
+      playTrack(trackId);
+    }
+
     broadcast.updateTrack(trackId);
+  }
+
+  private void playTrack(String trackId) {
+    LabyConnectSession session = Laby.labyAPI().labyConnect().getSession();
+    if (session == null) {
+      return;
+    }
+
+    Token token = session.tokenStorage().getToken(
+        Purpose.JWT,
+        session.self().getUniqueId()
+    );
+
+    JsonObject body = new JsonObject();
+    body.addProperty("track", "spotify:track:" + trackId);
+    body.addProperty("position_ms", 0);
+
+    Request.ofString()
+        .method(Request.Method.PUT)
+        .url("https://laby.net/api/v2/service/spotify/player")
+        .json(body)
+        .authorization("Bearer", token.getToken())
+        .async().execute(result -> {
+          if (result.hasException()) {
+            if (result.getResponseCode() == 401) {
+              this.spotifyAddon.displayMessage(
+                  "§cYou need to connect your Spotify account to LabyMod.");
+              OperatingSystem.getPlatform().openUri("https://laby.net/connect/spotify?player=true");
+            }
+          }
+        });
   }
 
   public ReceivedBroadcast get(UUID uniqueId) {
@@ -90,6 +130,18 @@ public class BroadcastController {
     }
 
     return null;
+  }
+
+  public void trackUser(UUID trackedUser, String currentTrackId) {
+    this.trackedUser = trackedUser;
+
+    if (currentTrackId != null) {
+      playTrack(currentTrackId);
+    }
+  }
+
+  public UUID getTrackedUser() {
+    return this.trackedUser;
   }
 
   private ReceivedBroadcast getBroadcast(UUID uniqueId) {

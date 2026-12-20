@@ -22,6 +22,7 @@ import de.labystudio.spotifyapi.open.OpenSpotifyAPI;
 import net.labymod.addons.spotify.core.hudwidgets.SpotifyHudWidget;
 import net.labymod.addons.spotify.core.hudwidgets.SpotifyTextHudWidget;
 import net.labymod.addons.spotify.core.interaction.SpotifyTrackBulletPoint;
+import net.labymod.addons.spotify.core.interaction.SpotifyTrackBulletPoint.BulletPointType;
 import net.labymod.addons.spotify.core.listener.BroadcastPayloadListener;
 import net.labymod.addons.spotify.core.listener.PlayerInfoRemoveListener;
 import net.labymod.addons.spotify.core.listener.SpotifyPlaybackChangedListener;
@@ -30,6 +31,7 @@ import net.labymod.addons.spotify.core.misc.BroadcastController;
 import net.labymod.addons.spotify.core.misc.ReconnectDelay;
 import net.labymod.addons.spotify.core.nametag.SpotifyListeningTag;
 import net.labymod.api.addon.LabyAddon;
+import net.labymod.api.client.entity.player.interaction.InteractionMenuRegistry;
 import net.labymod.api.client.entity.player.tag.PositionType;
 import net.labymod.api.client.gui.hud.HudWidgetRegistry;
 import net.labymod.api.client.gui.icon.Icon;
@@ -82,7 +84,14 @@ public class SpotifyAddon extends LabyAddon<SpotifyConfiguration> {
         broadcastController
     ));
 
-    this.labyAPI().interactionMenuRegistry().register(new SpotifyTrackBulletPoint(
+    InteractionMenuRegistry interactionMenuRegistry = this.labyAPI().interactionMenuRegistry();
+    interactionMenuRegistry.register(new SpotifyTrackBulletPoint(
+          BulletPointType.OPEN,
+        this,
+        broadcastController
+    ));
+    interactionMenuRegistry.register(new SpotifyTrackBulletPoint(
+          BulletPointType.PLAY,
         this,
         broadcastController
     ));

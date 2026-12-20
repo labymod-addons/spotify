@@ -30,6 +30,7 @@ public class SpotifyTrackBulletPoint extends AbstractBulletPoint {
 
   private static final String URL = "https://open.spotify.com/track/%s?si=labymod_spotify";
 
+  private final BulletPointType type;
   private final SpotifyAddon spotifyAddon;
   private final BroadcastController broadcastController;
 
@@ -37,11 +38,14 @@ public class SpotifyTrackBulletPoint extends AbstractBulletPoint {
   private ReceivedBroadcast lastBroadcast;
 
   public SpotifyTrackBulletPoint(
+      BulletPointType type,
       SpotifyAddon spotifyAddon,
       BroadcastController broadcastController
   ) {
-    super(Component.translatable("spotify.bulletPoint.open.name"));
+    super(Component.translatable(type == BulletPointType.OPEN ? "spotify.bulletPoint.open.name"
+        : "spotify.bulletPoint.play.name"));
 
+    this.type = type;
     this.spotifyAddon = spotifyAddon;
     this.broadcastController = broadcastController;
   }
@@ -58,7 +62,15 @@ public class SpotifyTrackBulletPoint extends AbstractBulletPoint {
       return;
     }
 
-    OperatingSystem.getPlatform().openUri(String.format(URL, trackId));
+    if (this.type == BulletPointType.OPEN) {
+      OperatingSystem.getPlatform().openUri(String.format(URL, trackId));
+    } else if (this.type == BulletPointType.PLAY) {
+      if (this.broadcastController.getTrackedUser() != null) {
+        this.broadcastController.trackUser(null, null);
+      } else {
+        this.broadcastController.trackUser(player.getUniqueId(), trackId);
+      }
+    }
   }
 
   @Override
@@ -73,5 +85,23 @@ public class SpotifyTrackBulletPoint extends AbstractBulletPoint {
     }
 
     return this.broadcastController.get(player.getUniqueId()) != null;
+  }
+
+  @Override
+  public Component getTitle() {
+    if (this.type == BulletPointType.PLAY) {
+      if (this.broadcastController.getTrackedUser() != null) {
+        return Component.translatable("spotify.bulletPoint.play.stop");
+      } else {
+        return Component.translatable("spotify.bulletPoint.play.name");
+      }
+    }
+
+    return super.getTitle();
+  }
+
+  public enum BulletPointType {
+    OPEN,
+    PLAY
   }
 }
